@@ -183,6 +183,11 @@ jobs:
       - name: Determine ref to checkout
         id: set-ref
         run: |
+          STEP_NAME="Determine ref to checkout"
+          STEP_START_TIME=$(date +'%Y-%m-%d %H:%M:%S')
+          echo "[$STEP_NAME] START: $STEP_START_TIME"
+          trap 'STEP_END_TIME=$(date +"%Y-%m-%d %H:%M:%S"); echo "[$STEP_NAME] END: $STEP_END_TIME"' EXIT
+
           if [ -n "${{ inputs.tag }}" ]; then
             echo "REF=${{ inputs.tag }}" >> $GITHUB_ENV
             echo "Triggered by workflow_call. Using tag: ${{ inputs.tag }}"
@@ -191,12 +196,19 @@ jobs:
             echo "Triggered by workflow_dispatch or default. Using ref: ${{ github.ref }}"
           fi
 
+      - name: Timestamp START - Checkout repository
+        run: echo "[Checkout repository] START: $(date +'%Y-%m-%d %H:%M:%S')"
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
           path: checkoutDir
           ref: ${{ env.REF }}
+
+      - name: Timestamp END - Checkout repository
+        if: ${{ always() }}
+        run: echo "[Checkout repository] END: $(date +'%Y-%m-%d %H:%M:%S')"
 
       - name: Prepare and Copy to Delivery Directory
         env:
@@ -207,6 +219,11 @@ jobs:
           STUDY_NO: ${{ needs.analyze-repository-name.outputs.study_no }}
           REPORTING_EVENT: ${{ needs.analyze-repository-name.outputs.reporting_event }}
         run: |
+          STEP_NAME="Prepare and Copy to Delivery Directory"
+          STEP_START_TIME=$(date +'%Y-%m-%d %H:%M:%S')
+          echo "[$STEP_NAME] START: $STEP_START_TIME"
+          trap 'STEP_END_TIME=$(date +"%Y-%m-%d %H:%M:%S"); echo "[$STEP_NAME] END: $STEP_END_TIME"' EXIT
+
           # 厳格モード: エラー時は即終了
           set -euo pipefail
           LOG_FILE="deploy_report.log"
